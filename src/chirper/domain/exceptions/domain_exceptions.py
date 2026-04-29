@@ -12,9 +12,11 @@ class InvalidEmailError(DomainException):
 
 class InvalidUsernameError(DomainException):
     def __init__(self, value: str) -> None:
-        super().__init__(
-            f"Invalid username '{value}': must be 3-30 alphanumeric characters or underscores"
+        msg = (
+            f"Invalid username '{value}': "
+            "must be 3-30 alphanumeric characters or underscores"
         )
+        super().__init__(msg)
 
 
 class InvalidTweetContentError(DomainException):

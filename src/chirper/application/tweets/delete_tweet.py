@@ -32,4 +32,6 @@ class DeleteTweet:
             raise PermissionDeniedError("You can only delete your own tweets")
 
         await self._tweet_repo.delete(command.tweet_id)
-        logger.info("Tweet %s deleted by user %s", command.tweet_id, command.requesting_user_id)
+        logger.info(
+            "Tweet %s deleted by user %s", command.tweet_id, command.requesting_user_id
+        )

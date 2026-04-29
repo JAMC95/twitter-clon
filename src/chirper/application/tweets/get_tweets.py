@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from uuid import UUID
 
 from chirper.application.dtos.results import TweetResult
 from chirper.domain.repositories.tweet_repository import AbstractTweetRepository

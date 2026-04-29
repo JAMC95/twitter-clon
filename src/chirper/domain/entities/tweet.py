@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from chirper.domain.value_objects.tweet_content import TweetContent
@@ -14,7 +14,7 @@ class Tweet:
     author_id: UUID
     content: TweetContent
     id: UUID = field(default_factory=uuid4)
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     likes_count: int = 0
 
     def like(self) -> None:

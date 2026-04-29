@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Query, status
 
-from chirper.application.social.follow_user import FollowUser, FollowUserCommand
-from chirper.application.social.get_feed import GetFeed, GetFeedCommand
 from chirper.api.dependencies import CurrentUser, FollowRepo, TweetRepo, UserRepo
 from chirper.api.schemas.tweet import TweetResponse
+from chirper.application.social.follow_user import FollowUser, FollowUserCommand
+from chirper.application.social.get_feed import GetFeed, GetFeedCommand
 from chirper.domain.exceptions.domain_exceptions import (
     AlreadyFollowingError,
     UnauthorizedError,
@@ -32,11 +32,17 @@ async def follow_user(
             FollowUserCommand(follower_id=current_user.id, target_username=username)
         )
     except UserNotFoundError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+        ) from exc
     except AlreadyFollowingError as exc:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
+        ) from exc
     except UnauthorizedError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
+        ) from exc
 
     return {"detail": f"You are now following {username}"}
 

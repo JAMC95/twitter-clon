@@ -20,7 +20,9 @@ class Settings(BaseSettings):
     app_version: str = "1.0.0"
 
     # Database
-    database_url: str = "postgresql+asyncpg://chirper:chirper_pass@localhost:5432/chirper_db"
+    database_url: str = (
+        "postgresql+asyncpg://chirper:chirper_pass@localhost:5432/chirper_db"
+    )
 
     # JWT
     jwt_secret_key: str = "change-me"

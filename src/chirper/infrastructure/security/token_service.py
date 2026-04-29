@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from jose import JWTError, jwt
 
@@ -25,7 +25,7 @@ class JoseTokenService(AbstractTokenService):
         self._expire_minutes = settings.jwt_access_token_expire_minutes
 
     def create_access_token(self, payload: TokenPayload) -> str:
-        expire = datetime.now(timezone.utc) + timedelta(minutes=self._expire_minutes)
+        expire = datetime.now(UTC) + timedelta(minutes=self._expire_minutes)
         data = {
             "sub": payload.sub,
             "username": payload.username,

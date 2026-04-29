@@ -1,15 +1,11 @@
 from __future__ import annotations
 
-import asyncio
 from collections.abc import AsyncGenerator
-from typing import Any
 
-import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from chirper.config import get_settings
 from chirper.infrastructure.database.connection import Base
 from chirper.main import create_app
 
@@ -26,6 +22,7 @@ TestAsyncSession: async_sessionmaker[AsyncSession] = async_sessionmaker(
 
 
 # ── Session-scoped fixtures ────────────────────────────────────────────────────
+
 
 @pytest_asyncio.fixture(scope="session")
 async def create_tables() -> AsyncGenerator[None, None]:
@@ -51,19 +48,18 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
 
 # ── HTTP client fixture ────────────────────────────────────────────────────────
 
+
 @pytest_asyncio.fixture
 async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
     """AsyncClient bound to the test app with overridden DB dependency."""
     from chirper.infrastructure.database.connection import get_db_session
-    from chirper.infrastructure.database.repositories.user_repository import SQLAlchemyUserRepository
-    from chirper.infrastructure.database.repositories.tweet_repository import SQLAlchemyTweetRepository
-    from chirper.infrastructure.database.repositories.follow_repository import SQLAlchemyFollowRepository
 
     app = create_app()
 
     def override_session() -> AsyncGenerator[AsyncSession, None]:
         async def _gen():
             yield db_session
+
         return _gen()
 
     app.dependency_overrides[get_db_session] = lambda: override_session()

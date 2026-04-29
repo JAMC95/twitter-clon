@@ -36,7 +36,9 @@ class LoginUser:
         if user is None:
             raise AuthenticationError()
 
-        if not self._password_hasher.verify(command.password, user.hashed_password.value):
+        if not self._password_hasher.verify(
+            command.password, user.hashed_password.value
+        ):
             raise AuthenticationError()
 
         if not user.is_active:

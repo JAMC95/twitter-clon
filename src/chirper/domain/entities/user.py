@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from chirper.domain.value_objects.email import Email
-from chirper.domain.value_objects.username import Username
 from chirper.domain.value_objects.password import HashedPassword
+from chirper.domain.value_objects.username import Username
 
 
 @dataclass
@@ -17,7 +17,7 @@ class User:
     email: Email
     hashed_password: HashedPassword
     id: UUID = field(default_factory=uuid4)
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     bio: str = ""
     followers_count: int = 0
     following_count: int = 0
