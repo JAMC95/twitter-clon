@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from sqlalchemy import (
     Boolean,
@@ -13,7 +13,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import UUID as SA_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from chirper.infrastructure.database.connection import Base
@@ -23,7 +23,7 @@ class UserModel(Base):
     __tablename__ = "users"
 
     id: Mapped[UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid4
+        SA_UUID(as_uuid=True), primary_key=True, default=uuid4
     )
     username: Mapped[str] = mapped_column(
         String(30), unique=True, nullable=False, index=True
@@ -69,11 +69,11 @@ class TweetModel(Base):
     __tablename__ = "tweets"
 
     id: Mapped[UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid4
+        SA_UUID(as_uuid=True), primary_key=True, default=uuid4
     )
     content: Mapped[str] = mapped_column(String(280), nullable=False)
     author_id: Mapped[UUID] = mapped_column(
-        UUID(as_uuid=True),
+        SA_UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
@@ -95,16 +95,16 @@ class FollowModel(Base):
     __table_args__ = (UniqueConstraint("follower_id", "followed_id", name="uq_follow"),)
 
     id: Mapped[UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid4
+        SA_UUID(as_uuid=True), primary_key=True, default=uuid4
     )
     follower_id: Mapped[UUID] = mapped_column(
-        UUID(as_uuid=True),
+        SA_UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
     followed_id: Mapped[UUID] = mapped_column(
-        UUID(as_uuid=True),
+        SA_UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
