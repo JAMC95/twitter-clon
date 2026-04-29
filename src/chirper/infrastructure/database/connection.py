@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import AsyncGenerator
 
 from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
@@ -16,7 +17,7 @@ class Base(DeclarativeBase):
     """SQLAlchemy declarative base for all ORM models."""
 
 
-def _build_engine() -> object:
+def _build_engine() -> AsyncEngine:
     settings = get_settings()
     return create_async_engine(
         settings.database_url,
@@ -30,7 +31,7 @@ def _build_engine() -> object:
 _engine = _build_engine()
 
 AsyncSessionFactory: async_sessionmaker[AsyncSession] = async_sessionmaker(
-    bind=_engine,  # type: ignore[arg-type]
+    bind=_engine,
     expire_on_commit=False,
     autoflush=False,
 )
