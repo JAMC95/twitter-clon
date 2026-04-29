@@ -1,0 +1,125 @@
+openapi: 3.0.0
+info:
+  title: Chirper API (Twitter Clone)
+  description: API para una red social de microblogging.
+  version: 1.0.0
+
+servers:
+  - url: https://api.localhost.com/v1
+    description: Servidor de test local
+
+paths:
+  /auth/register:
+    post:
+      summary: Registrar un nuevo usuario
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username: { type: string }
+                email: { type: string }
+                password: { type: string }
+      responses:
+        201:
+          description: Usuario creado exitosamente.
+
+  /tweets:
+    get:
+      summary: Obtener tweets globales
+      tags: [Tweets]
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        200:
+          description: Lista de tweets.
+    post:
+      summary: Publicar un nuevo tweet
+      tags: [Tweets]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content: { type: string, maxLength: 280 }
+      responses:
+        201:
+          description: Tweet publicado.
+
+  /tweets/{tweetId}:
+    delete:
+      summary: Eliminar un tweet
+      tags: [Tweets]
+      parameters:
+        - name: tweetId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        204:
+          description: Tweet eliminado.
+
+  /users/{username}:
+    get:
+      summary: Obtener perfil de usuario
+      tags: [Users]
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Datos del perfil.
+
+  /users/{username}/follow:
+    post:
+      summary: Seguir a un usuario
+      tags: [Social]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Ahora sigues a este usuario.
+
+  /feed:
+    get:
+      summary: Ver el feed personalizado (Timeline)
+      description: Devuelve los tweets de las personas a las que sigues.
+      tags: [Social]
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Feed generado con éxito.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Tweet:
+      type: object
+      properties:
+        id: { type: string }
+        content: { type: string }
+        author: { type: string }
+        createdAt: { type: string, format: date-time }
+        likesCount: { type: integer }

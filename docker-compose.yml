@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: chirper_db
+    environment:
+      POSTGRES_USER: chirper
+      POSTGRES_PASSWORD: chirper_pass
+      POSTGRES_DB: chirper_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chirper -d chirper_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: chirper_app
+    env_file: .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src
+    command: uvicorn chirper.main:app --host 0.0.0.0 --port 8000 --reload
+
+  test:
+    build: .
+    container_name: chirper_test
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://chirper:chirper_pass@db:5432/chirper_test
+    depends_on:
+      db:
+        condition: service_healthy
+    command: pytest -v
+
+volumes:
+  postgres_data:
