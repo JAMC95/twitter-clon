@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from typing import cast
 
 from passlib.context import CryptContext
 
@@ -15,10 +16,10 @@ class BcryptPasswordHasher(AbstractPasswordHasher):
     """Infrastructure implementation — bcrypt password hashing via passlib."""
 
     def hash(self, plain_password: str) -> str:
-        return _pwd_context.hash(plain_password)
+        return cast(str, _pwd_context.hash(plain_password))
 
     def verify(self, plain_password: str, hashed_password: str) -> bool:
-        return _pwd_context.verify(plain_password, hashed_password)
+        return cast(bool, _pwd_context.verify(plain_password, hashed_password))
 
     async def async_hash(self, plain_password: str) -> str:
         """Non-blocking hash — run bcrypt in a thread-pool executor."""
