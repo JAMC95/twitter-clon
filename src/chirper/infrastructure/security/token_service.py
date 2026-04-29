@@ -31,7 +31,8 @@ class JoseTokenService(AbstractTokenService):
             "username": payload.username,
             "exp": expire,
         }
-        return jwt.encode(data, self._secret, algorithm=self._algorithm)
+        token: str = jwt.encode(data, self._secret, algorithm=self._algorithm)
+        return token
 
     def decode_access_token(self, token: str) -> TokenPayload:
         try:
