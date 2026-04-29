@@ -70,9 +70,7 @@ class AbstractCacheStrategy(ABC):
     """
 
     @abstractmethod
-    async def get_or_fetch(
-        self, key: CacheKey, fetcher: Callable[[], Any]
-    ) -> Any:
+    async def get_or_fetch(self, key: CacheKey, fetcher: Callable[[], Any]) -> Any:
         """
         Try to get from cache (L1 → L2).
         If not found, call fetcher to get from DB,

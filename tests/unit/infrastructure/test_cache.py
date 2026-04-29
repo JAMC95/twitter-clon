@@ -28,9 +28,7 @@ class TestInMemoryCache:
         assert result == value
 
     @pytest.mark.asyncio
-    async def test_get_nonexistent_key_returns_none(
-        self, cache: InMemoryCache
-    ) -> None:
+    async def test_get_nonexistent_key_returns_none(self, cache: InMemoryCache) -> None:
         """Test that getting nonexistent key returns None."""
         # Arrange
         key = CacheKey("users", "999")
@@ -119,9 +117,7 @@ class TestInMemoryCache:
         assert await cache.size() == 0
 
     @pytest.mark.asyncio
-    async def test_size_returns_correct_count(
-        self, cache: InMemoryCache
-    ) -> None:
+    async def test_size_returns_correct_count(self, cache: InMemoryCache) -> None:
         """Test that size returns correct entry count."""
         # Arrange & Act
         assert await cache.size() == 0
@@ -261,3 +257,145 @@ class TestMultiLevelCacheStrategy:
         assert await strategy._l2.get(key1) is None
         assert await strategy._l2.get(key2) is None
         assert await strategy._l2.get(key3) is not None
+
+class TestCachedRepository:
+    """Test suite for CachedRepository wrapper."""
+
+    @pytest.fixture
+    def caches(self) -> tuple[InMemoryCache, InMemoryCache]:
+        return InMemoryCache(), InMemoryCache()
+
+    @pytest.fixture
+    def strategy(
+        self, caches: tuple[InMemoryCache, InMemoryCache]
+    ) -> MultiLevelCacheStrategy:
+        l1, l2 = caches
+        return MultiLevelCacheStrategy(l1, l2, default_ttl_seconds=300)
+
+    @pytest.fixture
+    def mock_repository(self) -> object:
+        """Simple mock repository for testing."""
+
+        class MockRepository:
+            async def find_by_id(self, user_id: str) -> dict | None:
+                if user_id == "1":
+                    return {"id": "1", "username": "john"}
+                return None
+
+        return MockRepository()
+
+    @pytest.mark.asyncio
+    async def test_cached_get_populates_cache_on_miss(
+        self,
+        strategy: MultiLevelCacheStrategy,
+        mock_repository: object,
+    ) -> None:
+        """Test that cached_get populates cache on first fetch."""
+        from chirper.infrastructure.cache import CachedRepository
+
+        # Arrange
+        wrapper = CachedRepository(mock_repository, strategy, "users")
+
+        # Act
+        result = await wrapper.cached_get("1", mock_repository.find_by_id)  # type: ignore[arg-type]
+
+        # Assert
+        assert result == {"id": "1", "username": "john"}
+        assert await strategy._l1.exists(CacheKey("users", "1"))
+        assert await strategy._l2.exists(CacheKey("users", "1"))
+
+    @pytest.mark.asyncio
+    async def test_cached_get_returns_none_for_missing(
+        self, strategy: MultiLevelCacheStrategy, mock_repository: object
+    ) -> None:
+        """Test that cached_get returns None for missing entities."""
+        from chirper.infrastructure.cache import CachedRepository
+
+        # Arrange
+        wrapper = CachedRepository(mock_repository, strategy, "users")
+
+        # Act
+        result = await wrapper.cached_get("999", mock_repository.find_by_id)  # type: ignore[arg-type]
+
+        # Assert
+        assert result is None
+
+    @pytest.mark.asyncio
+    async def test_invalidate_on_write_removes_cache(
+        self, strategy: MultiLevelCacheStrategy, mock_repository: object
+    ) -> None:
+        """Test that invalidate_on_write clears cache for key."""
+        from chirper.infrastructure.cache import CachedRepository
+
+        # Arrange
+        wrapper = CachedRepository(mock_repository, strategy, "users")
+        key = CacheKey("users", "1")
+        await strategy.warm_cache(key, {"id": "1", "username": "john"})
+
+        # Act
+        await wrapper.invalidate_on_write("1")
+
+        # Assert
+        assert not await strategy._l1.exists(key)
+        assert not await strategy._l2.exists(key)
+
+    @pytest.mark.asyncio
+    async def test_invalidate_all_pattern_clears_matching_keys(
+        self, strategy: MultiLevelCacheStrategy, mock_repository: object
+    ) -> None:
+        """Test that invalidate_all_pattern clears all matching keys."""
+        from chirper.infrastructure.cache import CachedRepository
+
+        # Arrange
+        wrapper = CachedRepository(mock_repository, strategy, "users")
+        key1 = CacheKey("users", "1")
+        key2 = CacheKey("users", "2")
+        await strategy.warm_cache(key1, {"id": "1"})
+        await strategy.warm_cache(key2, {"id": "2"})
+
+        # Act
+        await wrapper.invalidate_all_pattern()
+
+        # Assert
+        assert not await strategy._l1.exists(key1)
+        assert not await strategy._l1.exists(key2)
+        assert not await strategy._l2.exists(key1)
+        assert not await strategy._l2.exists(key2)
+
+
+class TestCacheKeyFromParams:
+    """Test suite for cache_key_from_params utility."""
+
+    def test_cache_key_from_params_single_param(self) -> None:
+        """Test cache key generation with single parameter."""
+        from chirper.infrastructure.cache import cache_key_from_params
+
+        # Act
+        key = cache_key_from_params("users", username="john")
+
+        # Assert
+        assert key.namespace == "users"
+        assert "username=john" in key.key
+
+    def test_cache_key_from_params_multiple_params(self) -> None:
+        """Test cache key generation with multiple parameters."""
+        from chirper.infrastructure.cache import cache_key_from_params
+
+        # Act
+        key = cache_key_from_params("tweets", user_id="1", page="2")
+
+        # Assert
+        assert key.namespace == "tweets"
+        assert "page=2" in key.key
+        assert "user_id=1" in key.key
+
+    def test_cache_key_consistent_ordering(self) -> None:
+        """Test that parameter order doesn't affect key."""
+        from chirper.infrastructure.cache import cache_key_from_params
+
+        # Act
+        key1 = cache_key_from_params("tweets", user_id="1", page="2")
+        key2 = cache_key_from_params("tweets", page="2", user_id="1")
+
+        # Assert
+        assert str(key1) == str(key2)
