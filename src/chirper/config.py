@@ -32,6 +32,12 @@ class Settings(BaseSettings):
     # CORS
     cors_origins: list[str] = ["http://localhost:3000"]
 
+    # Cache
+    cache_enabled: bool = True
+    cache_ttl_seconds: int = 300  # 5 minutes
+    redis_url: str = "redis://localhost:6379/0"
+    redis_enabled: bool = False  # Requires Redis running; set to True to enable
+
     @field_validator("database_url")
     @classmethod
     def validate_db_url(cls, v: str) -> str:
