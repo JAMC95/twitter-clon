@@ -5,8 +5,8 @@ from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
 from chirper.domain.value_objects.email import Email
-from chirper.domain.value_objects.username import Username
 from chirper.domain.value_objects.password import HashedPassword
+from chirper.domain.value_objects.username import Username
 
 
 @dataclass

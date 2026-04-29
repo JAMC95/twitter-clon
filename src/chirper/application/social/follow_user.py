@@ -7,8 +7,8 @@ from uuid import UUID
 from chirper.domain.entities.follow import Follow
 from chirper.domain.exceptions.domain_exceptions import (
     AlreadyFollowingError,
-    UserNotFoundError,
     UnauthorizedError,
+    UserNotFoundError,
 )
 from chirper.domain.repositories.follow_repository import AbstractFollowRepository
 from chirper.domain.repositories.user_repository import AbstractUserRepository
@@ -56,4 +56,6 @@ class FollowUser:
         target.increment_followers()
         await self._user_repo.save(target)
 
-        logger.info("User %s now follows %s", command.follower_id, target.username.value)
+        logger.info(
+            "User %s now follows %s", command.follower_id, target.username.value
+        )

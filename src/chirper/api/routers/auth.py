@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, status
 
-from chirper.application.auth.login_user import LoginUser, LoginUserCommand
-from chirper.application.auth.register_user import RegisterUser, RegisterUserCommand
-from chirper.application.exceptions.application_exceptions import AuthenticationError
 from chirper.api.dependencies import PasswordHasher, TokenService, UserRepo
 from chirper.api.schemas.auth import LoginRequest, RegisterRequest, TokenResponse
 from chirper.api.schemas.user import UserResponse
+from chirper.application.auth.login_user import LoginUser, LoginUserCommand
+from chirper.application.auth.register_user import RegisterUser, RegisterUserCommand
+from chirper.application.exceptions.application_exceptions import AuthenticationError
 from chirper.domain.exceptions.domain_exceptions import (
     DuplicateEmailError,
     DuplicateUsernameError,
@@ -39,9 +39,13 @@ async def register(
             )
         )
     except (InvalidEmailError, InvalidUsernameError) as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        ) from exc
     except (DuplicateEmailError, DuplicateUsernameError) as exc:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
+        ) from exc
 
     return UserResponse(
         id=result.id,

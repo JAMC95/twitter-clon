@@ -22,7 +22,9 @@ class TestAuthEndpoints:
         assert data["email"] == "testuser@example.com"
         assert "id" in data
 
-    async def test_register_duplicate_email_returns_409(self, client: AsyncClient) -> None:
+    async def test_register_duplicate_email_returns_409(
+        self, client: AsyncClient
+    ) -> None:
         payload = {
             "username": "user2",
             "email": "dup@example.com",

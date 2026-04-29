@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
@@ -60,9 +60,7 @@ class TestCreateTweet:
         tweet_repo.save.assert_awaited_once()
 
     @pytest.mark.asyncio
-    async def test_empty_content_raises_error(
-        self, use_case: CreateTweet
-    ) -> None:
+    async def test_empty_content_raises_error(self, use_case: CreateTweet) -> None:
         command = CreateTweetCommand(author_id=uuid4(), content="")
 
         with pytest.raises(InvalidTweetContentError):

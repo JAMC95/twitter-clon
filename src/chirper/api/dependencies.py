@@ -17,9 +17,15 @@ from chirper.domain.repositories.follow_repository import AbstractFollowReposito
 from chirper.domain.repositories.tweet_repository import AbstractTweetRepository
 from chirper.domain.repositories.user_repository import AbstractUserRepository
 from chirper.infrastructure.database.connection import get_db_session
-from chirper.infrastructure.database.repositories.follow_repository import SQLAlchemyFollowRepository
-from chirper.infrastructure.database.repositories.tweet_repository import SQLAlchemyTweetRepository
-from chirper.infrastructure.database.repositories.user_repository import SQLAlchemyUserRepository
+from chirper.infrastructure.database.repositories.follow_repository import (
+    SQLAlchemyFollowRepository,
+)
+from chirper.infrastructure.database.repositories.tweet_repository import (
+    SQLAlchemyTweetRepository,
+)
+from chirper.infrastructure.database.repositories.user_repository import (
+    SQLAlchemyUserRepository,
+)
 from chirper.infrastructure.security.password_hasher import BcryptPasswordHasher
 from chirper.infrastructure.security.token_service import JoseTokenService
 
@@ -31,6 +37,7 @@ DbSession = Annotated[AsyncSession, Depends(get_db_session)]
 
 
 # ── Repositories ───────────────────────────────────────────────────────────────
+
 
 def get_user_repository(session: DbSession) -> AbstractUserRepository:
     return SQLAlchemyUserRepository(session)
@@ -51,6 +58,7 @@ FollowRepo = Annotated[AbstractFollowRepository, Depends(get_follow_repository)]
 
 # ── Services ──────────────────────────────────────────────────────────────────
 
+
 def get_password_hasher() -> AbstractPasswordHasher:
     return BcryptPasswordHasher()
 
@@ -64,6 +72,7 @@ TokenService = Annotated[AbstractTokenService, Depends(get_token_service)]
 
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
+
 
 async def get_current_user(
     token: Annotated[str, Depends(oauth2_scheme)],

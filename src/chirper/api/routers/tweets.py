@@ -4,12 +4,15 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, status
 
+from chirper.api.dependencies import CurrentUser, TweetRepo, UserRepo
+from chirper.api.schemas.tweet import TweetCreateRequest, TweetResponse
 from chirper.application.exceptions.application_exceptions import PermissionDeniedError
 from chirper.application.tweets.create_tweet import CreateTweet, CreateTweetCommand
 from chirper.application.tweets.delete_tweet import DeleteTweet, DeleteTweetCommand
-from chirper.application.tweets.get_tweets import GetGlobalTweets, GetGlobalTweetsCommand
-from chirper.api.dependencies import CurrentUser, TweetRepo, UserRepo
-from chirper.api.schemas.tweet import TweetCreateRequest, TweetResponse
+from chirper.application.tweets.get_tweets import (
+    GetGlobalTweets,
+    GetGlobalTweetsCommand,
+)
 from chirper.domain.exceptions.domain_exceptions import (
     InvalidTweetContentError,
     TweetNotFoundError,
@@ -59,9 +62,13 @@ async def create_tweet(
             CreateTweetCommand(author_id=current_user.id, content=body.content)
         )
     except InvalidTweetContentError as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        ) from exc
     except UserNotFoundError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+        ) from exc
 
     return TweetResponse(
         id=result.id,
@@ -89,6 +96,10 @@ async def delete_tweet(
             DeleteTweetCommand(tweet_id=tweet_id, requesting_user_id=current_user.id)
         )
     except TweetNotFoundError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+        ) from exc
     except PermissionDeniedError as exc:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)
+        ) from exc
